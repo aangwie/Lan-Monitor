@@ -1,0 +1,24 @@
+name: lanmonitor
+description: "LAN Monitor — pemantau perangkat yang terhubung ke jaringan/router yang sama."
+publish_to: 'none'
+version: 26.12.1+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/oui.json
+    - assets/images/lan_monitor_logo.jpeg
