@@ -1,0 +1,103 @@
+LAN MONITOR v26.12.1
+Dev By Aang Wirawan
+================================================
+
+Cara menjalankan:
+  A. Versi portable (folder ini):
+     1. Ekstrak seluruh folder ini ke lokasi mana pun (tidak perlu instalasi).
+     2. Klik dua kali "lanmonitor.exe".
+     3. Tidak perlu installer dan tidak menulis ke folder Program Files.
+
+  B. Versi installer (EXE / MSI):
+     - EXE : jalankan "LANMonitor-Setup-26.12.1.exe"
+     - MSI : jalankan "LANMonitor-26.12.1-x64.msi"
+     - Ikuti wizard (perlu hak Administrator / persetujuan UAC). Aplikasi
+       terpasang di "C:\Program Files\LAN Monitor" dan shortcut dibuat di
+       Start Menu serta Desktop. Uninstall lewat Settings > Apps atau
+       Control Panel > Programs.
+     - Data & pengaturan di %APPDATA%\LANMonitor\ TIDAK dihapus saat uninstall.
+
+Fitur Port Scanner & Analisis Celah Keamanan:
+  * Buka lewat tombol "Port Scan" di bilah atas, atau "Scan Port" di dialog
+    detail perangkat (alamat IP perangkat langsung terisi).
+  * Pilih host: perangkat terdeteksi, gateway/router, komputer ini, atau
+    ketik alamat IP/hostname secara manual.
+  * Cakupan port:
+      - Cepat   : 85 port TCP umum dan penting.
+      - Standar : seluruh port 1-1024.
+      - Layanan dan Resiko Tinggi: 3389 (RDP), 5900 (VNC), 8080/8443
+        (panel web/CCTV), 8291 (MikroTik Winbox), 3306 (MySQL), 5432
+        (PostgreSQL), 1433 (MSSQL), 6379 (Redis), 5000 (UPnP/NAS),
+        1883 (MQTT), dan 554 (RTSP/CCTV).
+      - Kustom  : daftar port sendiri, mis. 22,80,443,8000-8010.
+  * Opsi "Scan UDP Penting" memeriksa UDP 53 (DNS), 137 (NetBIOS),
+    161 (SNMP), dan 1900 (SSDP/UPnP). Status UDP ditampilkan sebagai
+    "Merespons" atau "Tidak ada respons (terbuka/terfilter)".
+  * Untuk port TCP terbuka, aplikasi mengambil banner/versi layanan
+    (header Server HTTP, SSH/FTP/Telnet, MySQL, Redis), mengukur latency
+    (ms), dan memeriksa TLS pada port HTTPS (deteksi SSLv3/TLS 1.0/1.1
+    serta status sertifikat valid/kedaluwarsa).
+  * Hasil dipisah menjadi:
+      - Port Terbuka: nomor port, nama layanan, status, protokol,
+        banner/versi, dan latency.
+      - Potensi Celah Keamanan: judul & tingkat risiko, dampak risiko,
+        referensi CVE (bila ada), dan saran perbaikan.
+  * Tombol "Salin Perintah" menyalin perintah PowerShell hardening/firewall
+    (mis. nonaktifkan SMBv1, wajibkan SMB signing, matikan NetBIOS, blokir
+    port 445/135/139) untuk dijalankan manual sebagai Administrator.
+  * Tombol "Tambal Sekarang" hanya muncul bila target adalah IP komputer ini
+    dan port memiliki template hardening. Perbaikan berjalan lewat
+    PowerShell dengan konfirmasi eksplisit dan UAC. Sebelum perubahan,
+    aturan firewall dibackup ke %APPDATA%\LANMonitor\firewall_backup\
+    beserta skrip rollback.
+  * Tombol "Salin Pesan Peringatan" menyalin ringkasan siap kirim WhatsApp.
+    Tombol "Ekspor Laporan" menyimpan laporan Markdown atau HTML.
+  * Tombol "Stop Scan" menghentikan pemindaian di layer scanner, termasuk
+    untuk rentang port kustom yang besar.
+  * Riwayat hasil terakhir per IP disimpan di
+    %APPDATA%\LANMonitor\port_scan_history.json. Saat IP yang sama dipindai
+    ulang, hasil diberi penanda "Baru Terbuka" dan "Sudah Ditutup".
+
+Fitur utama lainnya:
+  - Deteksi perangkat otomatis di jaringan lokal (ARP, ICMP ping, probe UDP,
+    NetBIOS, reverse DNS, vendor MAC/OUI, klasifikasi tipe perangkat).
+  - Pemindaian ulang otomatis berkala, penanda perangkat BARU dan Offline.
+  - Filter Semua/Online/Offline/Baru, pencarian, ekspor CSV.
+  - Blokir perangkat via router ZTE F672Y (Access Control Wi-Fi) atau
+    panduan manual di halaman admin router. Kredensial router hanya
+    dikirim ke gateway router di jaringan lokal.
+  - Tampilan dengan logo aplikasi, warna kartu berbeda, dan footer versi
+    aplikasi serta nama pembuat.
+
+Tanda tangan digital:
+  lanmonitor.exe, installer EXE, dan installer MSI ditandatangani dengan
+  sertifikat self-signed "LAN Monitor (Self-Signed)" (SHA-256 + timestamp
+  DigiCert). Di PC ini sertifikat sudah dipercaya. Di PC lain, bila muncul
+  peringatan "Unknown publisher" / SmartScreen, jalankan sekali (PowerShell):
+    Import-Certificate -FilePath .\lanmonitor-codesign.cer -CertStoreLocation Cert:\CurrentUser\Root
+    Import-Certificate -FilePath .\lanmonitor-codesign.cer -CertStoreLocation Cert:\CurrentUser\TrustedPublisher
+  (untuk versi terpasang, file sertifikat ada di folder instalasi
+  "C:\Program Files\LAN Monitor\lanmonitor-codesign.cer") lalu buka ulang.
+  Sertifikat self-signed gratis; agar tepercaya otomatis di semua PC tanpa
+  langkah di atas diperlukan sertifikat komersial.
+
+Data perangkat & pengaturan disimpan di:
+  %APPDATA%\LANMonitor\
+Riwayat Port Scanner:
+  %APPDATA%\LANMonitor\port_scan_history.json
+Backup & rollback hardening firewall:
+  %APPDATA%\LANMonitor\firewall_backup\
+Ekspor CSV & laporan Port Scanner disimpan di:
+  Dokumen\LAN Monitor\
+
+Syarat: Windows 10/11 64-bit. Runtime Visual C++ sudah disertakan
+(msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll).
+
+Catatan:
+  - Gunakan fitur Port Scanner hanya pada perangkat/jaringan yang Anda
+    miliki atau berwenang mengelolanya. Hasil pemindaian adalah perkiraan
+    risiko, bukan bukti pasti adanya kerentanan.
+  - Perangkat dengan AP isolation, firewall ketat, mode tidur, atau VLAN
+    berbeda mungkin tidak terdeteksi.
+  - Jalankan dari jaringan Wi-Fi/LAN yang sama dengan perangkat yang
+    ingin dipantau.

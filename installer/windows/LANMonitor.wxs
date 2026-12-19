@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LAN Monitor - Installer MSI (WiX Toolset v5)
+
+  Build (dari root proyek):
+    wix build -arch x64 -ext WixToolset.UI.wixext -d Version=26.12.1 ^
+      installer\windows\LANMonitor.wxs -o dist\installer\LANMonitor-26.12.1-x64.msi
+
+  Prasyarat: folder payload dist\LANMonitor-Portable sudah berisi rilis
+  terbaru (lihat tool\build_release.ps1) dan ekstensi UI sudah ditambahkan:
+    wix extension add WixToolset.UI.wixext/5.0.2
+
+  Jalankan dari root proyek. Path SourceDir/IconFile bisa dioverride:
+    wix build ... -d SourceDir="C:\path\payload" -d IconFile="C:\path\app_icon.ico"
+-->
+<?ifndef Version?>
+  <?define Version="26.12.1"?>
+<?endif?>
+<?ifndef SourceDir?>
+  <?define SourceDir="dist\LANMonitor-Portable"?>
+<?endif?>
+<?ifndef IconFile?>
+  <?define IconFile="windows\runner\resources\app_icon.ico"?>
+<?endif?>
+
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package
+    Name="LAN Monitor"
+    Manufacturer="Aang Wirawan"
+    Version="$(var.Version)"
+    UpgradeCode="0EA85952-5892-579D-8A36-37E5521E32E3"
+    Language="1033"
+    Scope="perMachine"
+    InstallerVersion="500">
+
+    <SummaryInformation
+      Description="LAN Monitor - Pemantau Perangkat Jaringan Lokal"
+      Manufacturer="Aang Wirawan" />
+
+    <MajorUpgrade
+      DowngradeErrorMessage="Versi LAN Monitor yang lebih baru sudah terpasang." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(var.IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/aangwie/Lan-Monitor" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/aangwie/Lan-Monitor" />
+    <Property Id="ARPCOMMENTS" Value="Pemantau perangkat jaringan lokal dan pemindai port dengan analisis celah keamanan." />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="LAN Monitor siap digunakan." />
+
+    <ui:WixUI Id="WixUI_InstallDir" />
+
+    <Feature
+      Id="MainFeature"
+      Title="LAN Monitor"
+      Description="Aplikasi LAN Monitor beserta seluruh komponennya."
+      Level="1"
+      Display="expand">
+      <ComponentGroupRef Id="AppFilesGroup" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="LAN Monitor">
+        <Directory Id="DataFolder" Name="data">
+          <Directory Id="FlutterAssetsFolder" Name="flutter_assets">
+            <Directory Id="AssetsFolder" Name="assets">
+              <Directory Id="ImagesFolder" Name="images" />
+            </Directory>
+            <Directory Id="AppFontsFolder" Name="fonts" />
+            <Directory Id="PackagesFolder" Name="packages">
+              <Directory Id="CupertinoFolder" Name="cupertino_icons">
+                <Directory Id="CupertinoAssetsFolder" Name="assets" />
+              </Directory>
+              <Directory Id="MaterialUiFolder" Name="material_ui">
+                <Directory Id="MaterialUiShadersFolder" Name="shaders" />
+              </Directory>
+            </Directory>
+            <Directory Id="ShadersFolder" Name="shaders" />
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ProgramMenuDir" Name="LAN Monitor" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFilesGroup">
+      <!-- Root aplikasi -->
+      <Component Id="MainExe" Directory="INSTALLFOLDER" Guid="624737CE-4BFA-55C8-8C73-33EDFA62BC75">
+        <File Id="lanmonitor.exe" Source="$(var.SourceDir)\lanmonitor.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="FlutterWindowsDll" Directory="INSTALLFOLDER" Guid="B43B559A-162C-56FD-952E-67D52B171243">
+        <File Id="flutter_windows.dll" Source="$(var.SourceDir)\flutter_windows.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="Msvcp140Dll" Directory="INSTALLFOLDER" Guid="4E7042D3-E8DF-5D82-ACC2-C3A90CD9F0D8">
+        <File Id="msvcp140.dll" Source="$(var.SourceDir)\msvcp140.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="Vcruntime140Dll" Directory="INSTALLFOLDER" Guid="14D6809E-5F62-5AE3-A5DB-3E4ADD996B19">
+        <File Id="vcruntime140.dll" Source="$(var.SourceDir)\vcruntime140.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="Vcruntime1401Dll" Directory="INSTALLFOLDER" Guid="4E6E4116-D555-5CC5-B737-E600DF39F261">
+        <File Id="vcruntime140_1.dll" Source="$(var.SourceDir)\vcruntime140_1.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="CodeSignCert" Directory="INSTALLFOLDER" Guid="F2352A72-8083-55C5-8B7C-61E2761E10A2">
+        <File Id="lanmonitor_codesign.cer" Source="$(var.SourceDir)\lanmonitor-codesign.cer" KeyPath="yes" />
+      </Component>
+      <Component Id="ReadmeFile" Directory="INSTALLFOLDER" Guid="64E77FBD-5516-5069-AD95-D726BF76FED9">
+        <File Id="BACA_SAYA.txt" Source="$(var.SourceDir)\BACA SAYA.txt" KeyPath="yes" />
+      </Component>
+
+      <!-- data\ -->
+      <Component Id="AppSo" Directory="DataFolder" Guid="90BED61B-85EF-5555-9921-2AD9FDA95C99">
+        <File Id="app.so" Source="$(var.SourceDir)\data\app.so" KeyPath="yes" />
+      </Component>
+      <Component Id="IcudtlDat" Directory="DataFolder" Guid="0A1ECF83-6938-5FF5-925B-374201C4B340">
+        <File Id="icudtl.dat" Source="$(var.SourceDir)\data\icudtl.dat" KeyPath="yes" />
+      </Component>
+
+      <!-- data\flutter_assets\ -->
+      <Component Id="AssetManifest" Directory="FlutterAssetsFolder" Guid="F8CBD96C-DD6C-5E5E-9F11-5241F6928B08">
+        <File Id="AssetManifest.bin" Source="$(var.SourceDir)\data\flutter_assets\AssetManifest.bin" KeyPath="yes" />
+      </Component>
+      <Component Id="FontManifest" Directory="FlutterAssetsFolder" Guid="54DC271E-375F-55DB-A0BB-DF8AFC35DBBB">
+        <File Id="FontManifest.json" Source="$(var.SourceDir)\data\flutter_assets\FontManifest.json" KeyPath="yes" />
+      </Component>
+      <Component Id="NativeAssetsManifest" Directory="FlutterAssetsFolder" Guid="346A61DD-1362-559D-80C9-507795B02C2A">
+        <File Id="NativeAssetsManifest.json" Source="$(var.SourceDir)\data\flutter_assets\NativeAssetsManifest.json" KeyPath="yes" />
+      </Component>
+      <Component Id="NoticesFile" Directory="FlutterAssetsFolder" Guid="917AFF2B-45DF-5755-9E8D-D38D04419CCB">
+        <File Id="NOTICES.Z" Source="$(var.SourceDir)\data\flutter_assets\NOTICES.Z" KeyPath="yes" />
+      </Component>
+
+      <!-- data\flutter_assets\assets\images\ -->
+      <Component Id="AppLogo" Directory="ImagesFolder" Guid="2B4F6AE3-FAB4-59B6-9EE4-BF8820CEFDD6">
+        <File Id="lan_monitor_logo.jpeg" Source="$(var.SourceDir)\data\flutter_assets\assets\images\lan_monitor_logo.jpeg" KeyPath="yes" />
+      </Component>
+      <Component Id="OuiDatabase" Directory="AssetsFolder" Guid="AB7166AC-0CB0-5BF0-8BAD-2B783D7F7BFD">
+        <File Id="oui.json" Source="$(var.SourceDir)\data\flutter_assets\assets\oui.json" KeyPath="yes" />
+      </Component>
+
+      <!-- data\flutter_assets\fonts\ -->
+      <Component Id="MaterialIconsFont" Directory="AppFontsFolder" Guid="6C064DA5-BA1F-5167-80A0-C07204D29773">
+        <File Id="MaterialIcons_Regular.otf" Source="$(var.SourceDir)\data\flutter_assets\fonts\MaterialIcons-Regular.otf" KeyPath="yes" />
+      </Component>
+
+      <!-- data\flutter_assets\packages\ -->
+      <Component Id="CupertinoIconsFont" Directory="CupertinoAssetsFolder" Guid="77FD8E25-5022-5796-B2B8-94BE0DFD02A2">
+        <File Id="CupertinoIcons.ttf" Source="$(var.SourceDir)\data\flutter_assets\packages\cupertino_icons\assets\CupertinoIcons.ttf" KeyPath="yes" />
+      </Component>
+      <Component Id="MaterialUiInkSparkle" Directory="MaterialUiShadersFolder" Guid="1A5B22B8-78FF-5778-B04D-09A73A7641DE">
+        <File Id="material_ui_ink_sparkle.frag" Source="$(var.SourceDir)\data\flutter_assets\packages\material_ui\shaders\ink_sparkle.frag" KeyPath="yes" />
+      </Component>
+
+      <!-- data\flutter_assets\shaders\ -->
+      <Component Id="InkSparkleShader" Directory="ShadersFolder" Guid="22BB4567-0BBD-516C-921C-18FF78F314CD">
+        <File Id="ink_sparkle.frag" Source="$(var.SourceDir)\data\flutter_assets\shaders\ink_sparkle.frag" KeyPath="yes" />
+      </Component>
+      <Component Id="StretchEffectShader" Directory="ShadersFolder" Guid="6A0CB1AC-9B14-5FC0-8B51-F70CA3673C6A">
+        <File Id="stretch_effect.frag" Source="$(var.SourceDir)\data\flutter_assets\shaders\stretch_effect.frag" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Shortcut Start Menu -->
+    <Component Id="StartMenuShortcut" Directory="ProgramMenuDir" Guid="C3A409E4-528E-5FE5-BF66-30A48A872D69">
+      <Shortcut
+        Id="StartMenuShortcut"
+        Name="LAN Monitor"
+        Description="Jalankan LAN Monitor"
+        Target="[INSTALLFOLDER]lanmonitor.exe"
+        WorkingDirectory="INSTALLFOLDER"
+        Icon="AppIcon.ico" />
+      <RegistryValue Root="HKLM" Key="Software\LAN Monitor" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- Shortcut Desktop -->
+    <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="F0F2AC49-EEC4-5BC8-98DF-9369A39E3664">
+      <Shortcut
+        Id="DesktopShortcut"
+        Name="LAN Monitor"
+        Description="Jalankan LAN Monitor"
+        Target="[INSTALLFOLDER]lanmonitor.exe"
+        WorkingDirectory="INSTALLFOLDER"
+        Icon="AppIcon.ico" />
+      <RegistryValue Root="HKLM" Key="Software\LAN Monitor" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>

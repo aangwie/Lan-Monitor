@@ -30,9 +30,10 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-# Build outputs & paket rilis lokal
+# Build outputs, cache tool & paket rilis lokal
 /build/
 /dist/
+/.wix/
 /coverage/
 
 # Symbolication related

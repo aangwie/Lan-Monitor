@@ -79,25 +79,78 @@ flutter doctor -v          # pastikan "Visual Studio" bertanda centang
 flutter run -d windows     # mode debug
 ```
 
-Membangun versi rilis:
+Membangun versi rilis lengkap (portable ZIP + installer EXE + installer MSI,
+tanda tangan digital, dan checksum) dengan satu perintah:
 
 ```powershell
-flutter build windows --release
-# hasil: build\windows\x64\runner\Release\lanmonitor.exe
+# butuh Inno Setup 7 (ISCC.exe) dan WiX Toolset v5 (wix.exe)
+powershell -ExecutionPolicy Bypass -File tool\build_release.ps1 `
+  -Iscc "C:\path\ke\InnoSetup\ISCC.exe" -Wix "C:\path\ke\wix5\wix.exe"
+# hasil:
+#   dist\LANMonitor-Portable\  + dist\LANMonitor-Portable.zip
+#   dist\installer\LANMonitor-Setup-<versi>.exe   (Inno Setup 7)
+#   dist\installer\LANMonitor-<versi>-x64.msi     (WiX Toolset v5)
+#   dist\SHA256SUMS.txt
 ```
 
-### Versi portabel (tanpa installer)
+Cara memasang tool build tanpa hak admin:
 
-Paket siap pakai sudah tersedia di:
+```powershell
+# Inno Setup 7 (per-pengguna)
+innosetup-7.1.1-x64.exe /VERYSILENT /CURRENTUSER /DIR="$env:LOCALAPPDATA\Programs\InnoSetup"
+# WiX Toolset v5 (dotnet tool)
+dotnet tool install wix --version 5.0.2 --tool-path C:\tools\wix5
+wix extension add WixToolset.UI.wixext/5.0.2
+```
+
+Atau bangun manual setelah `flutter build windows --release` + menyusun
+`dist\LANMonitor-Portable` (lihat `tool\build_release.ps1`):
+
+```powershell
+ISCC.exe "--define=AppVersion=26.12.1" installer\windows\LANMonitor.iss
+wix.exe build -arch x64 -ext WixToolset.UI.wixext -d Version=26.12.1 ^
+  installer\windows\LANMonitor.wxs -o dist\installer\LANMonitor-26.12.1-x64.msi
+```
+
+### Versi portable (tanpa installer)
+
+Paket siap pakai tersedia lokal dan di
+[GitHub Releases](https://github.com/aangwie/Lan-Monitor/releases):
 
 - Folder: `dist\LANMonitor-Portable\lanmonitor.exe`
-- Arsip ZIP: `dist\LANMonitor-Portable.zip` (±14,3 MB)
+- Arsip ZIP: `dist\LANMonitor-Portable.zip` (±13,8 MB)
 
 Ekstrak ZIP ke folder mana pun lalu jalankan `lanmonitor.exe`. Paket ini sudah
 menyertakan `flutter_windows.dll`, folder `data\`, serta runtime Visual C++
 (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`), sehingga tidak perlu
 instalasi dan tidak menulis ke folder `Program Files`. Data tetap disimpan di
 `%APPDATA%\LANMonitor\`.
+
+### Versi installer (EXE & MSI)
+
+Aset rilis di GitHub Releases:
+
+| Berkas | Format | Keterangan |
+|---|---|---|
+| `LANMonitor-Setup-26.12.1.exe` | Installer EXE (Inno Setup 7) | Wizard, opsi shortcut Desktop, uninstaller |
+| `LANMonitor-26.12.1-x64.msi` | Installer MSI (WiX Toolset v5) | Paket Windows Installer x64, UI `WixUI_InstallDir` |
+| `LANMonitor-Portable.zip` | Portable ZIP | Ekstrak lalu jalankan `lanmonitor.exe` |
+| `SHA256SUMS.txt` | Checksum SHA-256 | Verifikasi integritas unduhan |
+
+Perilaku kedua installer:
+
+- Default memasang untuk semua pengguna di `C:\Program Files\LAN Monitor`
+  (perlu hak Administrator / persetujuan UAC). Installer EXE juga mendukung
+  mode per-pengguna tanpa admin lewat `/CURRENTUSER` atau halaman pilihan.
+- Menyalin `lanmonitor.exe`, `flutter_windows.dll`, `data\`, runtime VC++,
+  `lanmonitor-codesign.cer`, dan `BACA SAYA.txt`; membuat shortcut Start Menu
+  bernama **LAN Monitor** (MSI juga membuat shortcut Desktop).
+- Uninstall lewat **Settings > Apps** / **Control Panel > Programs**, atau
+  `unins000.exe` untuk installer EXE. Data & pengaturan di
+  `%APPDATA%\LANMonitor\` **tidak dihapus** saat uninstall.
+- Memasang versi baru akan meng-upgrade versi lama (AppId/UpgradeCode tetap).
+- Ketiga artefak (aplikasi, installer EXE, installer MSI) ditandatangani
+  dengan sertifikat self-signed yang sama (SHA-256 + timestamp DigiCert).
 
 ## Pengujian
 
@@ -247,15 +300,22 @@ andal, mudah di-bypass, dan mengganggu kestabilan jaringan.
 
 ## Tanda tangan digital
 
-Exe rilis ditandatangani dengan sertifikat *code signing* self-signed
-(`CN=LAN Monitor (Self-Signed)`) memakai `signtool.exe` dan timestamp SHA-256.
-Skrip: `tool/sign_windows.ps1`; sertifikat publik:
-`windows/certs/lanmonitor-codesign.cer` (juga disalin ke paket portabel).
+Exe rilis, installer EXE, dan installer MSI ditandatangani dengan sertifikat
+*code signing* self-signed (`CN=LAN Monitor (Self-Signed)`) memakai
+`signtool.exe` dan timestamp SHA-256. Skrip tanda tangan aplikasi:
+`tool/sign_windows.ps1`; build rilis + tanda tangan installer:
+`tool/build_release.ps1`. Sertifikat publik:
+`windows/certs/lanmonitor-codesign.cer` (juga disalin ke paket portabel dan
+folder instalasi `C:\Program Files\LAN Monitor`).
 
 ```powershell
-# Bangun ulang lalu tandatangani
+# Bangun ulang + tanda tangani aplikasi
 flutter build windows --release
 powershell -ExecutionPolicy Bypass -File tool\sign_windows.ps1
+
+# Bangun portable ZIP + installer EXE/MSI + tanda tangani + checksum
+powershell -ExecutionPolicy Bypass -File tool\build_release.ps1 `
+  -Iscc "C:\path\ke\InnoSetup\ISCC.exe" -Wix "C:\path\ke\wix5\wix.exe"
 ```
 
 Karena sertifikat ini self-signed (gratis), Windows di PC lain akan menganggap
@@ -319,6 +379,10 @@ assets/images/lan_monitor_logo.jpeg  Logo aplikasi (dari img/LanMonitor.jpeg)
 tool/build_oui.dart             Skrip pembangkit assets/oui.json
 tool/router_smoke.dart          Uji asap klien router ke router asli
 tool/sign_windows.ps1           Tanda tangan digital exe rilis
+tool/build_release.ps1          Build rilis: portable ZIP, installer EXE, MSI, checksum
+installer/BACA SAYA.txt         Panduan yang disertakan di paket portable/instalasi
+installer/windows/LANMonitor.iss  Skrip installer EXE (Inno Setup 7)
+installer/windows/LANMonitor.wxs  Skrip installer MSI (WiX Toolset v5)
 test/                           Unit test & widget test
 ```
 
