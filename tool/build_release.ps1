@@ -215,6 +215,7 @@ foreach ($artifact in @($setupExe, $msiPath, $portableZip)) {
   $lines.Add("$hash  $name")
   Write-Output ("  {0}  {1}  ({2:N1} MB)" -f $hash, $name, $sizeMb)
 }
-Set-Content -LiteralPath $sumsPath -Value $lines -Encoding ASCII
+$sumsText = ($lines -join "`n") + "`n"
+[System.IO.File]::WriteAllText($sumsPath, $sumsText, [System.Text.Encoding]::ASCII)
 Write-Output ("Checksum: " + $sumsPath)
 Write-Output ('Selesai.')
