@@ -63,6 +63,24 @@ diperlukan bila Anda ingin memakai fitur blokir perangkat otomatis.
 - **Ekspor CSV** (pemisah `;`, kompatibel Excel) ke folder `Dokumen`.
 - **Tema gelap/terang** dan tata letak responsif (jendela lebar, sedang, sempit).
 
+## Versi Android
+
+Versi Android tersedia di folder [`mobile-app/`](mobile-app/README.md) (Flutter,
+project terpisah dengan paket `id.aangwie.lanmonitor`). Fitur utama seperti
+deteksi perangkat, Port Scanner, ekspor CSV, dan blokir otomatis router ZTE
+F672Y tetap tersedia; pemindaian memakai probe TCP/ICMP, NetBIOS UDP 137,
+reverse DNS, dan `/proc/net/arp` alih-alih PowerShell. Fitur *Tambal Sekarang*
+(firewall Windows) hanya ada di versi desktop.
+
+Build rilis 3 arsitektur (APK `armeabi-v7a`, `arm64-v8a`, `x86_64`):
+
+```powershell
+cd mobile-app
+powershell -ExecutionPolicy Bypass -File tool\build_android_release.ps1
+# hasil: dist\android\LANMonitor-26.12.1-{armeabi-v7a,arm64-v8a,x86_64}.apk
+#        dist\android\SHA256SUMS.txt
+```
+
 ## Prasyarat
 
 1. **Flutter SDK** 3.50 atau lebih baru (Dart 3.14+).
